@@ -1,0 +1,47 @@
+volumes:
+  data:
+services:
+  app:
+    image: laravel-news-website
+    container_name: laravel-news-website
+    build:
+      context: .
+    ports:
+      - "8080:80"
+    volumes:
+      - data:/var/www/html
+    environment:
+      - APACHE_RUN_USER=www-data
+      - APACHE_RUN_GROUP=www-data
+    networks:
+      - app-network
+
+  db:
+    image: mysql:5.7.44
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 123
+      MYSQL_DATABASE: news-website
+    ports:
+      - 3306:3306
+    networks:
+      - app-network
+  
+  phpmyadmin:
+    image: phpmyadmin
+    restart: always
+    ports:
+      - 8081:80
+    environment:
+      - PMA_ARBITRARY=1
+      - PMA_HOST= db
+      - PMA_PORT= 3306
+      - PMA_ABSOLUTE_URI= http://localhost:8081/
+
+    networks:
+      - app-network
+
+
+networks:
+  app-network:
+    driver: bridge
